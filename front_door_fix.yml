@@ -1,0 +1,23 @@
+RG="kml_rg_main-4d90786eea78429f"
+PROFILE="my-todo-frontdoor"
+
+for ep in $(az afd endpoint list -g "$RG" --profile-name "$PROFILE" --query "[].name" -o tsv); do
+  echo "=== Endpoint: $ep ==="
+  az afd route list -g "$RG" --profile-name "$PROFILE" --endpoint-name "$ep" \
+    --query "[].{Route:name, Enabled:enabledState, Patterns:patternsToMatch, OriginGroup:originGroup.id, Protocol:forwardingProtocol}" -o table
+done
+
+az afd endpoint list -g "$RG" --profile-name "$PROFILE" \
+  --query "[].{Endpoint:name, HostName:hostName, Enabled:enabledState, Deployment:deploymentStatus}" -o table
+
+for ep in $(az afd endpoint list -g "$RG" --profile-name "$PROFILE" --query "[].name" -o tsv); do
+  az afd route show -g "$RG" --profile-name "$PROFILE" --endpoint-name "$ep" --route-name "todo-default-route" \
+    --query "{Patterns:patternsToMatch, LinkToDefaultDomain:linkToDefaultDomain, CustomDomains:customDomains[].id, Deployment:deploymentStatus}" -o json
+done
+
+az afd endpoint show -g "$RG" --profile-name "$PROFILE" --endpoint-name "todo-public-endpoint" \
+  --query "{EndpointDeployment:deploymentStatus}" -o table
+
+az afd route show -g "$RG" --profile-name "$PROFILE" --endpoint-name "todo-public-endpoint" --route-name "todo-default-route" \
+  --query "{RouteDeployment:deploymentStatus}" -o table
+

@@ -1,0 +1,8 @@
+providers:
+  kubernetesIngress:
+    enabled: true
+
+service:
+  type: LoadBalancer
+  annotations:
+    service.beta.kubernetes.io/azure-dns-label-name: todo-ingress-traefik
