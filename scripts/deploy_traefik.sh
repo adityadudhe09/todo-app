@@ -5,7 +5,7 @@ AKS="KodeKloud"
 
 helm upgrade --install traefik traefik/traefik \
   --namespace todo-app \
-  --values deploy/traefik-values.yaml
+  --values deploy/traefik.yaml
 
 kubectl get svc -w
 
