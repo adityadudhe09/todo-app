@@ -43,9 +43,10 @@ kind: Service
 metadata:
   name: todo-app-svc
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: todo-app
   ports:
     - port: 80
       targetPort: 3000
+      protocol: TCP
