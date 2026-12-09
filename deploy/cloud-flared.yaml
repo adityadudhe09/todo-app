@@ -22,7 +22,7 @@ spec:
         - tunnel
         - --no-autoupdate
         - --url
-        - http://todo-app:80
+        - http://todo-app-svc:80
         resources:
           requests:
             cpu: 50m
