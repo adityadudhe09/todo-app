@@ -21,6 +21,7 @@ design and cannot be placed in a namespace.
    ```
 
    Skip this if the namespace already exists.
+
 3. Sign in to Azure and select the AKS cluster as the active `kubectl` context:
 
    ```powershell
@@ -41,12 +42,8 @@ design and cannot be placed in a namespace.
 5. Install the combined Traefik and Todo chart:
 
    ```powershell
-   helm upgrade --install todo-app deploy/charts/todo-app --namespace todo-app --take-ownership --wait --timeout 10m
+   helm upgrade --install todo-app deploy/charts/todo-app --namespace todo-app --wait --timeout 10m
    ```
-
-`--take-ownership` is useful when adopting resources previously applied from
-manifests. The script does not create the AKS cluster, namespace, Traefik, or
-Todo app, and does not configure domain DNS.
 
 The AKS system-assigned identity remains for Azure infrastructure operations.
 The Todo pod uses the `default` ServiceAccount in `todo-app`, with its
