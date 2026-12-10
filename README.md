@@ -11,6 +11,15 @@ and TLS Secret can all use the `todo-app` namespace. Kubernetes CRDs,
 `ClusterRole`/`ClusterRoleBinding`, and `IngressClass` are cluster-scoped by
 design and cannot be placed in a namespace.
 
+### Local script configuration
+
+The `scripts/create_akv.sh` and `scripts/create_k8s.sh` scripts load a
+shell-compatible `.env` file from the repository root when present.
+`create_k8s.sh` uses `RESOURCE_GROUP`; `create_akv.sh` uses `RESOURCE_GROUP`,
+`DOCKER_USERNAME`, and `DOCKER_PAT`. Missing values are prompted for, and
+exported environment variables take precedence. Keep `.env` untracked and quote
+values that contain shell-special characters.
+
 ### Deployment order
 
 1. Create the AKS cluster with `scripts/create_k8s.sh` (skip this if it already exists).

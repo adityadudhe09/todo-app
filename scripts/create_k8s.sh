@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ENV_FILE="${SCRIPT_DIR}/../.env"
+RESOURCE_GROUP_OVERRIDE="${RESOURCE_GROUP-}"
+if [[ -f "$ENV_FILE" ]]; then
+    # shellcheck disable=SC1090
+    source "$ENV_FILE"
+fi
+RESOURCE_GROUP="${RESOURCE_GROUP_OVERRIDE:-${RESOURCE_GROUP:-}}"
+unset RESOURCE_GROUP_OVERRIDE
+
 # ============================================================
 # Subscription / environment-specific variables
 # Override these by exporting environment variables before run.
@@ -8,7 +18,13 @@ set -euo pipefail
 
 SUBSCRIPTION_ID="${SUBSCRIPTION_ID:-$(az account show --query id -o tsv)}"
 
-read -p "Enter Resource Group name: " RESOURCE_GROUP
+if [[ -z "$RESOURCE_GROUP" ]]; then
+    read -r -p "Enter Resource Group name: " RESOURCE_GROUP
+fi
+if [[ -z "$RESOURCE_GROUP" ]]; then
+    printf 'ERROR: RESOURCE_GROUP is required.\n' >&2
+    exit 1
+fi
 echo "Using Resource Group: $RESOURCE_GROUP"
 
 LOCATION="${LOCATION:-eastus}"
