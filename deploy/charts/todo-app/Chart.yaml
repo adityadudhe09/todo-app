@@ -1,6 +1,6 @@
 apiVersion: v2
 name: todo-app
-description: Helm chart for the Todo application
+description: Helm chart for the Todo application and Traefik
 type: application
 version: 0.1.0
 appVersion: "v1"

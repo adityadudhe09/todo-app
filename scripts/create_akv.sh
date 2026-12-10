@@ -31,3 +31,9 @@ DOCKER_PAT=$(az keyvault secret show --vault-name docker-akv --name "dockerhub-p
 echo "Authenticating Docker hub...."
 echo "$DOCKER_PAT" | docker login -u "$DOCKER_USER" --password-stdin
 
+echo "Creating secret in todo-app namespace"
+kubectl create secret docker-registry dockerhub-secret \
+  --namespace todo-app \
+  --docker-server=https://docker.io \
+  --docker-username="$DOCKER_USER" \
+  --docker-password="$DOCKER_PAT"

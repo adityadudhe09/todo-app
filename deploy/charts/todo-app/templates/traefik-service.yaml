@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.traefik.name }}
+  labels:
+    {{- include "todo-app.traefik.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.traefik.service.type }}
+  selector:
+    app: traefik
+  ports:
+    - name: web
+      port: {{ .Values.traefik.ports.web.servicePort }}
+      targetPort: web
+      protocol: TCP
+    - name: websecure
+      port: {{ .Values.traefik.ports.websecure.servicePort }}
+      targetPort: websecure
+      protocol: TCP

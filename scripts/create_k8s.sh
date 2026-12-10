@@ -162,6 +162,9 @@ echo "AKS cluster creation completed."
 
 az aks get-credentials --resource-group ${RESOURCE_GROUP} --name KodeKloud --overwrite-existing
 
+kubectl create namespace todo-app
+kubectl config set-context --current --namespace=todo-app
+
 sleep 30
 
 kubectl get nodes -o wide

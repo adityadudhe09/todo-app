@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.traefik.name }}
+  labels:
+    {{- include "todo-app.traefik.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.traefik.replicaCount }}
+  selector:
+    matchLabels:
+      app: traefik
+  template:
+    metadata:
+      labels:
+        {{- include "todo-app.traefik.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ .Values.traefik.name }}
+      containers:
+        - name: traefik
+          image: "{{ .Values.traefik.image.repository }}:{{ .Values.traefik.image.tag }}"
+          imagePullPolicy: {{ .Values.traefik.image.pullPolicy }}
+          args:
+            - --entrypoints.web.address=:{{ .Values.traefik.ports.web.containerPort }}
+            - --entrypoints.websecure.address=:{{ .Values.traefik.ports.websecure.containerPort }}
+            - --providers.kubernetesingress=true
+            - --providers.kubernetesingress.ingressclass={{ .Values.traefik.ingressClass.name }}
+            - --api.dashboard={{ .Values.traefik.api.dashboard }}
+            - --accesslog={{ .Values.traefik.accessLog.enabled }}
+          ports:
+            - name: web
+              containerPort: {{ .Values.traefik.ports.web.containerPort }}
+              protocol: TCP
+            - name: websecure
+              containerPort: {{ .Values.traefik.ports.websecure.containerPort }}
+              protocol: TCP

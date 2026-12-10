@@ -6,8 +6,9 @@ metadata:
   labels:
     {{- include "todo-app.labels" . | nindent 4 }}
   annotations:
-    cert-manager.io/cluster-issuer: {{ .Values.issuer.name | quote }}
+    cert-manager.io/issuer: {{ .Values.issuer.name | quote }}
     traefik.ingress.kubernetes.io/router.entrypoints: {{ .Values.ingress.entryPoints | quote }}
+    traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   tls:

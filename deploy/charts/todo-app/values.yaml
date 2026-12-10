@@ -3,6 +3,9 @@ image:
   tag: v1
   pullPolicy: IfNotPresent
 
+imagePullSecrets:
+  name: dockerhub-secret
+
 replicaCount: 1
 strategy:
   type: Recreate
@@ -36,3 +39,28 @@ issuer:
   server: https://acme-v02.api.letsencrypt.org/directory
   privateKeySecretName: letsencrypt-prod-account-key
   ingressClassName: traefik
+
+traefik:
+  name: traefik
+  image:
+    repository: traefik
+    tag: v3.6
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  ingressClass:
+    name: traefik
+    controller: traefik.io/ingress-controller
+    isDefault: false
+  ports:
+    web:
+      containerPort: 8000
+      servicePort: 80
+    websecure:
+      containerPort: 8443
+      servicePort: 443
+  service:
+    type: LoadBalancer
+  api:
+    dashboard: false
+  accessLog:
+    enabled: true
