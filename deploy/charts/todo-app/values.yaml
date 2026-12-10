@@ -1,0 +1,38 @@
+image:
+  repository: adityadudhe09/todo-app
+  tag: v1
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+strategy:
+  type: Recreate
+
+service:
+  name: todo-app-svc
+  port: 80
+  targetPort: 3000
+
+persistence:
+  name: todo-data-pvc
+  accessModes:
+    - ReadWriteOnce
+  size: 2Gi
+  mountPath: /etc/todos
+
+ingress:
+  enabled: true
+  name: myapp-ingress
+  className: traefik
+  host: dezignify.online
+  path: /
+  pathType: Prefix
+  tlsSecretName: dezignify-tls
+  entryPoints: web,websecure
+
+issuer:
+  enabled: true
+  name: letsencrypt-prod
+  email: aditya.dudhe09@gmail.com
+  server: https://acme-v02.api.letsencrypt.org/directory
+  privateKeySecretName: letsencrypt-prod-account-key
+  ingressClassName: traefik
