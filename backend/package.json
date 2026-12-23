@@ -15,7 +15,7 @@
     "uuid": "^9.0.1",
     "wait-port": "^1.1.0"
   },
-  "resolutions": {
+  "overrides": {
     "@babel/core": "7.23.9"
   },
   "prettier": {

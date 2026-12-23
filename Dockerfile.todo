@@ -1,0 +1,55 @@
+FROM debian:bookworm-slim
+
+# Prevent interactive prompts during package installation
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 1. Install base utilities, Git, and Podman
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    git \
+    gnupg \
+    lsb-release \
+    podman \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. Install Node.js 26 LTS & npm via NodeSource
+RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && npm cache clean --force \
+    && rm -rf /var/lib/apt/lists/*
+
+# 3. Install Azure CLI via Microsoft's official script
+RUN curl -sL https://aka.ms/InstallAzureCLIDeb | bash \
+    && rm -rf /var/lib/apt/lists/*
+
+# 4. Install latest stable kubectl binary
+RUN curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/$(dpkg --print-architecture)/kubectl" \
+    && install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl \
+    && rm kubectl
+
+# 5. Install Python 3, pip, and venv
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+# 6. Install Go 1.27.5
+ENV PATH="/usr/local/go/bin:/root/go/bin:${PATH}"
+
+RUN ARCH=$(dpkg --print-architecture) \
+    && case "${ARCH}" in \
+        amd64) GO_ARCH=amd64 ;; \
+        arm64) GO_ARCH=arm64 ;; \
+        *) echo "Unsupported architecture: ${ARCH}" && exit 1 ;; \
+    esac \
+    && curl -fsSL "https://go.dev/dl/go1.27.5.linux-${GO_ARCH}.tar.gz" -o go.tar.gz \
+    && tar -C /usr/local -xzf go.tar.gz \
+    && rm go.tar.gz
+    
+# Set default working directory inside the container
+WORKDIR /workspace/todo-app
+
+# Launch an interactive Bash shell by default
+CMD ["bash"]

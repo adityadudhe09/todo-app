@@ -2,7 +2,6 @@ FROM node:22
 
 WORKDIR /app
 
-COPY .npmrc ./
 
 COPY backend/package*.json ./backend/
 # The repository disables install scripts, so build the SQLite native module explicitly.

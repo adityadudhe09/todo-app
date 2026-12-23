@@ -1,7 +1,10 @@
 .env
+deploy/values.*.local.yaml
+node_modules/
 .terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
 crash.log
 *lock.hcl
+.vscode
