@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 env:
-  NEXSPENCE_URL: http://nexspence:8081 # Adjust if using host port (e.g., http://containers.internal)
+  NEXSPENCE_URL: http://localhost:9081 # Adjust if using host port (e.g., http://containers.internal)
   NEXSPENCE_REPO: day1-artifacts
 
 jobs:
