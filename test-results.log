@@ -1,0 +1,21 @@
+?   	github.com/adityadudhe09/cloud-resource-inventory/cmd/inventory	[no test files]
+=== RUN   TestGetResource
+=== RUN   TestGetResource/valid_Resource
+=== RUN   TestGetResource/missing_name
+=== RUN   TestGetResource/whitespace_name
+=== RUN   TestGetResource/missing_id
+=== RUN   TestGetResource/missing_provider
+=== RUN   TestGetResource/missing_type
+=== RUN   TestGetResource/missing_region
+=== RUN   TestGetResource/empty_resource
+--- PASS: TestGetResource (0.00s)
+    --- PASS: TestGetResource/valid_Resource (0.00s)
+    --- PASS: TestGetResource/missing_name (0.00s)
+    --- PASS: TestGetResource/whitespace_name (0.00s)
+    --- PASS: TestGetResource/missing_id (0.00s)
+    --- PASS: TestGetResource/missing_provider (0.00s)
+    --- PASS: TestGetResource/missing_type (0.00s)
+    --- PASS: TestGetResource/missing_region (0.00s)
+    --- PASS: TestGetResource/empty_resource (0.00s)
+PASS
+ok  	github.com/adityadudhe09/cloud-resource-inventory/internal/inventory	(cached)

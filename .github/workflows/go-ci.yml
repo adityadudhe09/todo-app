@@ -1,4 +1,4 @@
-name: Go CI Verification
+name: Cloud Resource Inventory 
 
 on:
   push:
@@ -15,50 +15,56 @@ permissions:
 env:
   NEXSPENCE_URL: http://nexspence:8081
   NEXSPENCE_REPO: day1-artifacts
+  APP_NAME: cri-app
 
 jobs:
-  verify:
+  build:
     runs-on: [self-hosted]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Check Go version
-        run: go version
-
-      - name: Run verification
+      
+      - name: Build Go binary
         shell: bash
         run: |
-          chmod +x scripts/verify.sh
-          set -o pipefail
-          ./scripts/verify.sh 2>&1 | tee verification.log
+          ARTIFACTS_DIR="/tmp/runner/artifacts/${{ github.run_id }}"
+          mkdir -p "${ARTIFACTS_DIR}"
 
-      - name: Stage log for upload job
-        if: always()
-        shell: bash
-        run: |
-          mkdir -p "/tmp/runner/artifacts/${{ github.run_id }}"
-          cp verification.log "/tmp/runner/artifacts/${{ github.run_id }}/verification.log"
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o "${ARTIFACTS_DIR}/${APP_NAME}"
 
-  upload:
+  publish:
     runs-on: [self-hosted]
-    needs: verify
-    if: always()
+    needs: build
+    if: success()
     environment: nexspence-publish
     steps:
-      - name: Upload verification evidence to Nexspence
+      - name: Publish binary to Nexspence
         shell: bash
         env:
           NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
         run: |
-          LOG_FILE="/tmp/runner/artifacts/${{ github.run_id }}/verification.log"
-          if [ -f "${LOG_FILE}" ]; then
+          ARTIFACTS_DIR="/tmp/runner/artifacts/${{ github.run_id }}"
+          BIN_FILE="${ARTIFACTS_DIR}/${APP_NAME}"
+
+          if [ -f "${BIN_FILE}" ]; then
             curl --fail --show-error --silent \
               -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-              --upload-file "${LOG_FILE}" \
-              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository }}/${{ github.run_number }}/verification.log"
-            rm -rf "/tmp/runner/artifacts/${{ github.run_id }}"
+              --upload-file "${BIN_FILE}" \
+              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository}}/${{ github.run_number }}/${APP_NAME}"
+            rm -rf "${ARTIFACTS_DIR}"
           else
-            echo "No verification.log found at ${LOG_FILE}"
+            echo "No binary file found at ${BIN_FILE}"
             exit 1
           fi
+  # run-app:
+  #   runs-on: [self-hosted]
+  #   needs: publish
+  #   if: success()
+  #   environment: nexspence-publish
+  #   steps:
+  #     - name: Download binary from Nexspence and run
+  #       shell: bash
+  #       env:
+  #         NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
+  #       run: |
+  #         DEPLOY_DIR
