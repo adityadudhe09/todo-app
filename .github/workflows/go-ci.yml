@@ -31,7 +31,12 @@ jobs:
         run: go mod download
 
       - name: Build binaries
-        run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o "${APP_NAME}" ./...
+        run: |
+          rm -rf bin
+          mkdir -p bin
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o bin/ ./...
+          ls -lrtha bin/
+
   test:
     runs-on: [self-hosted]
     needs: build
@@ -51,19 +56,20 @@ jobs:
         env:
           NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
         run: |
-          ARTIFACTS_DIR="/tmp/runner/artifacts/${{ github.run_id }}"
-          BIN_FILE="${ARTIFACTS_DIR}/${APP_NAME}"
-
-          if [ -f "${BIN_FILE}" ]; then
-            curl --fail --show-error --silent \
-              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-              --upload-file "${BIN_FILE}" \
-              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository}}/${{ github.run_number }}/${APP_NAME}"
-            rm -rf "${ARTIFACTS_DIR}"
-          else
-            echo "No binary file found at ${BIN_FILE}"
+          if [ -z "$(ls -A bin 2>/dev/null)" ]; then
+            echo "No built binaries found bin/"
             exit 1
           fi
+
+          for BIN_PATH in bin/*; do
+            BIN_NAME=$(basename "${BIN_PATH}")
+            echo "Uploading ${BIN_NAME} to Nexspence...."
+            curl --fail --show-error --silent \
+              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+              --upload-file "${BIN_PATH}" \
+              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository}}/${{ github.run_number }}/${BIN_NAME}"
+          done
+          
   run-app:
     runs-on: [self-hosted]
     needs: publish
