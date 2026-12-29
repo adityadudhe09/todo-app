@@ -80,6 +80,7 @@ A useful distinction:
 ---
 
 * What is data modeling?
+
 Before collecting cloud resources, we need to define what a cloud resource looks like in our application.
 
 Consider an Azure VM:
@@ -106,6 +107,7 @@ This is called a struct.
 Why is this important?
 
 Because later, we may collect resources from Azure, AWS and Kubernetes. We need a consistent internal representation regardless of the original provider.
+
 ---
 * Error handling and error wrapping
 Go doesn't traditionally use exceptions like Java or Python.
@@ -131,6 +133,7 @@ return fmt.Errorf("failed to collect Azure resources: %w", err)
 The %w wraps the original error.
 
 You can later inspect it using errors.Is() or errors.As().
+
 ---
 * Understanding the architecture
 
