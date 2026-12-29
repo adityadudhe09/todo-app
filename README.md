@@ -133,6 +133,7 @@ The %w wraps the original error.
 You can later inspect it using errors.Is() or errors.As().
 ---
 * Understanding the architecture
+
 | Directory | Responsibility |
 | :--- | :--- |
 | `cmd/` | Application entrypoint |
