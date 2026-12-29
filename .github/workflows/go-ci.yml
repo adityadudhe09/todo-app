@@ -58,70 +58,70 @@ jobs:
         run: go test -v ./...
 
   publish:
-  runs-on: [self-hosted]
-  needs: [build, test]
-  environment: nexspence-publish
+    runs-on: [self-hosted]
+    needs: [build, test]
+    environment: nexspence-publish
 
-  steps:
-    - name: Download and publish verified binary
-      shell: bash
-      env:
-        NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
-      run: |
-        set -euo pipefail
+    steps:
+      - name: Download and publish verified binary
+        shell: bash
+        env:
+          NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
+        run: |
+          set -euo pipefail
 
-        DEPLOY_DIR=$(mktemp -d)
-        trap 'rm -rf "$DEPLOY_DIR"' EXIT
+          DEPLOY_DIR=$(mktemp -d)
+          trap 'rm -rf "$DEPLOY_DIR"' EXIT
 
-        ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+          ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
 
-        for FILE in inventory inventory.sha256; do
-          curl --fail --show-error --silent \
-            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-            -o "$DEPLOY_DIR/$FILE" \
-            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/staging/${ARTIFACT_PATH}/${FILE}"
-        done
+          for FILE in inventory inventory.sha256; do
+            curl --fail --show-error --silent \
+              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+              -o "$DEPLOY_DIR/$FILE" \
+              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/staging/${ARTIFACT_PATH}/${FILE}"
+          done
 
-        cd "$DEPLOY_DIR"
-        sha256sum --check inventory.sha256
+          cd "$DEPLOY_DIR"
+          sha256sum --check inventory.sha256
 
-        for FILE in inventory inventory.sha256; do
-          curl --fail --show-error --silent \
-            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-            --upload-file "$FILE" \
-            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/${FILE}"
-        done
+          for FILE in inventory inventory.sha256; do
+            curl --fail --show-error --silent \
+              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+              --upload-file "$FILE" \
+              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/${FILE}"
+          done
 
   run-app:
-  runs-on: [self-hosted]
-  needs: publish
-  environment: nexspence-publish
+    runs-on: [self-hosted]
+    needs: publish
+    environment: nexspence-publish
 
-  steps:
-    - name: Download and execute application
-      shell: bash
-      env:
-        NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
-      run: |
-        set -euo pipefail
+    steps:
+      - name: Download and execute application
+        shell: bash
+        env:
+          NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
+        run: |
+          set -euo pipefail
 
-        DEPLOY_DIR=$(mktemp -d)
-        trap 'rm -rf "$DEPLOY_DIR"' EXIT
+          DEPLOY_DIR=$(mktemp -d)
+          trap 'rm -rf "$DEPLOY_DIR"' EXIT
 
-        ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+          ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
 
-        curl --fail --show-error --silent \
-          -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-          -o "$DEPLOY_DIR/inventory" \
-          "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory"
+          curl --fail --show-error --silent \
+            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+            -o "$DEPLOY_DIR/inventory" \
+            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory"
 
-        curl --fail --show-error --silent \
-          -o "$DEPLOY_DIR/inventory.sha256" \
-          -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-          "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory.sha256"
+          curl --fail --show-error --silent \
+            -o "$DEPLOY_DIR/inventory.sha256" \
+            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory.sha256"
 
-        cd "$DEPLOY_DIR"
-        sha256sum --check inventory.sha256
+          cd "$DEPLOY_DIR"
+          sha256sum --check inventory.sha256
 
-        chmod +x inventory
-        ./inventory
+          chmod +x inventory
+          ./inventory
