@@ -1,0 +1,55 @@
+name: Go CI Verification
+
+on:
+  push:
+    branches:
+      - day-1
+  pull_request:
+    branches:
+      - day-1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXSPENCE_URL: http://nexspence:8081 # Adjust if using host port (e.g., http://containers.internal)
+  NEXSPENCE_REPO: day1-artifacts
+
+jobs:
+  verify:
+    runs-on: [self-hosted, local-podman-runner]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Go version
+        run: go version
+
+      - name: Run verification
+        shell: bash
+        run: |
+          chmod +x scripts/verify.sh
+          set -o pipefail
+          ./scripts/verify.sh 2>&1 | tee verification.log
+
+      # - name: Upload verification evidence to GitHub
+      #   if: always()
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: go-verification
+      #     path: verification.log
+      #     if-no-files-found: warn
+
+      # - name: Upload verification evidence to Nexspence
+      #   if: always()
+      #   shell: bash
+      #   env:
+      #     NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
+      #   run: |
+      #     if [ -f verification.log ]; then
+      #       curl --fail --show-error --silent \
+      #         -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+      #         --upload-file verification.log \
+      #         "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository }}/${{ github.run_number }}/verification.log"
+      #     fi
