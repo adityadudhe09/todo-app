@@ -87,7 +87,10 @@ jobs:
           done
 
           cd "$DEPLOY_DIR"
+          ls -lh inventory inventory.sha256
+          cat inventory.sha256
           sha256sum --check inventory.sha256
+
 
           for FILE in inventory inventory.sha256; do
             curl --fail --show-error --silent \
@@ -125,7 +128,10 @@ jobs:
             "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory.sha256"
 
           cd "$DEPLOY_DIR"
+          ls -lh inventory inventory.sha256
+          cat inventory.sha256
           sha256sum --check inventory.sha256
+
 
           chmod +x inventory
           ./inventory
