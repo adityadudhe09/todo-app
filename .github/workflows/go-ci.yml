@@ -21,21 +21,33 @@ jobs:
   build:
     runs-on: [self-hosted]
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      
-      - name: Check Go Version
-        run: go version
+    - name: Checkout repository
+      uses: actions/checkout@v4
 
-      - name: Download dependencies
-        run: go mod download
+    - name: Build and upload to staging
+      shell: bash
+      env:
+        NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
+      run: |
+        set -euo pipefail
 
-      - name: Build binaries
-        run: |
-          rm -rf bin
-          mkdir -p bin
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o bin/ ./...
-          ls -lrtha bin/
+        BUILD_DIR=$(mktemp -d)
+        trap 'rm -rf "$BUILD_DIR"' EXIT
+
+        ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+
+        CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+          go build -o "$BUILD_DIR/inventory" ./cmd/inventory
+
+        sha256sum "$BUILD_DIR/inventory" \
+          > "$BUILD_DIR/inventory.sha256"
+
+        for FILE in inventory inventory.sha256; do
+          curl --fail --show-error --silent \
+            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+            --upload-file "$BUILD_DIR/$FILE" \
+            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/staging/${ARTIFACT_PATH}/${FILE}"
+        done
 
   test:
     runs-on: [self-hosted]
@@ -46,68 +58,70 @@ jobs:
         run: go test -v ./...
 
   publish:
-    runs-on: [self-hosted]
-    needs: [build, test]
-    if: success()
-    environment: nexspence-publish
-    steps:
-      - name: Publish binary to Nexspence
-        shell: bash
-        env:
-          NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
-        run: |
-          if [ -z "$(ls -A bin 2>/dev/null)" ]; then
-            echo "No built binaries found bin/"
-            exit 1
-          fi
+  runs-on: [self-hosted]
+  needs: [build, test]
+  environment: nexspence-publish
 
-          for BIN_PATH in bin/*; do
-            BIN_NAME=$(basename "${BIN_PATH}")
-            echo "Uploading ${BIN_NAME} to Nexspence...."
-            curl --fail --show-error --silent \
-              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-              --upload-file "${BIN_PATH}" \
-              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository}}/${{ github.run_number }}/${BIN_NAME}"
-          done
+  steps:
+    - name: Download and publish verified binary
+      shell: bash
+      env:
+        NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
+      run: |
+        set -euo pipefail
+
+        DEPLOY_DIR=$(mktemp -d)
+        trap 'rm -rf "$DEPLOY_DIR"' EXIT
+
+        ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+
+        for FILE in inventory inventory.sha256; do
+          curl --fail --show-error --silent \
+            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+            -o "$DEPLOY_DIR/$FILE" \
+            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/staging/${ARTIFACT_PATH}/${FILE}"
+        done
+
+        cd "$DEPLOY_DIR"
+        sha256sum --check inventory.sha256
+
+        for FILE in inventory inventory.sha256; do
+          curl --fail --show-error --silent \
+            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+            --upload-file "$FILE" \
+            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/${FILE}"
+        done
 
   run-app:
-    runs-on: [self-hosted]
-    needs: publish
-    if: success()
-    environment: nexspence-publish
-    steps:
-      - name: Download binary from Nexspence and run
-        shell: bash
-        env:
-          NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
-        run: |
-          DEPLOY_DIR="/tmp/deploy/${{ github.run_id }}"
-          mkdir -p "${DEPLOY_DIR}"
+  runs-on: [self-hosted]
+  needs: publish
+  environment: nexspence-publish
 
-          for BIN_PATH in bin/*; do
-            BIN_NAME=$(basename "${BIN_PATH}")
-            echo "Downloading ${BIN_NAME} from Nexspence..."
-            curl --fail --show-error --silent \
-              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-              -o "${DEPLOY_DIR}/${BIN_NAME}" \
-              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository }}/${{ github.run_number }}/${BIN_NAME}"
-            
-            chmod +x "${DEPLOY_DIR}/${BIN_NAME}"
+  steps:
+    - name: Download and execute application
+      shell: bash
+      env:
+        NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
+      run: |
+        set -euo pipefail
 
-            "${DEPLOY_DIR}/${BIN_NAME}" &
-            APP_PID=$!
-            sleep 3
+        DEPLOY_DIR=$(mktemp -d)
+        trap 'rm -rf "$DEPLOY_DIR"' EXIT
 
-            if kill -0 $APP_PID 2>/dev/null; then
-              echo "${BIN_NAME} started successfully (PID: $APP_PID)"
-              kill $APP_PID
-              rm -rf "${DEPLOY_DIR}"
-            else
-              echo "${BIN_NAME} failed to stay running"
-              rm -rf ${DEPLOY_DIR}
-              exit 1
-            fi
-          done
+        ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
 
-          rm -rf "${DEPLOY_DIR}"
-          rm -rf bin
+        curl --fail --show-error --silent \
+          -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+          -o "$DEPLOY_DIR/inventory" \
+          "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory"
+
+        curl --fail --show-error --silent \
+          -o "$DEPLOY_DIR/inventory.sha256" \
+          -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+          "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory.sha256"
+
+        cd "$DEPLOY_DIR"
+        sha256sum --check inventory.sha256
+
+        chmod +x inventory
+        ./inventory
