@@ -54,6 +54,9 @@ jobs:
     needs: build
     if: success()
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
       - name: Run Tests
         run: go test -v ./...
 
