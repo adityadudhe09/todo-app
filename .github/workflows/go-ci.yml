@@ -32,24 +32,21 @@ jobs:
           chmod +x scripts/verify.sh
           set -o pipefail
           ./scripts/verify.sh 2>&1 | tee verification.log
-
-      # - name: Upload verification evidence to GitHub
-      #   if: always()
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: go-verification
-      #     path: verification.log
-      #     if-no-files-found: warn
-
-      # - name: Upload verification evidence to Nexspence
-      #   if: always()
-      #   shell: bash
-      #   env:
-      #     NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
-      #   run: |
-      #     if [ -f verification.log ]; then
-      #       curl --fail --show-error --silent \
-      #         -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-      #         --upload-file verification.log \
-      #         "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository }}/${{ github.run_number }}/verification.log"
-      #     fi
+  upload:
+    runs-on: [self-hosted]
+    needs: verify
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Upload verification evidence to Nexspence
+        if: always()
+        shell: bash
+        env:
+          NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
+        run: |
+          if [ -f verification.log ]; then
+            curl --fail --show-error --silent \
+              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+              --upload-file verification.log \
+              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository }}/${{ github.run_number }}/verification.log"
+          fi

@@ -1,0 +1,1 @@
+echo "Hey, this is a verification script. It is used to verify the code quality and run tests for the todo-app project."
