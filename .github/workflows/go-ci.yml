@@ -87,10 +87,8 @@ jobs:
           done
 
           cd "$DEPLOY_DIR"
-          ls -lh inventory inventory.sha256
-          cat inventory.sha256
-          sha256sum --check inventory.sha256
-
+          printf '%s  inventory\n' "$(tr -d '[:space:]' < inventory.sha256)" > inventory.sha256.formatted
+          sha256sum --check inventory.sha256.formatted
 
           for FILE in inventory inventory.sha256; do
             curl --fail --show-error --silent \
@@ -128,10 +126,8 @@ jobs:
             "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory.sha256"
 
           cd "$DEPLOY_DIR"
-          ls -lh inventory inventory.sha256
-          cat inventory.sha256
-          sha256sum --check inventory.sha256
-
+          printf '%s  inventory\n' "$(tr -d '[:space:]' < inventory.sha256)" > inventory.sha256.formatted
+          sha256sum --check inventory.sha256.formatted
 
           chmod +x inventory
           ./inventory
