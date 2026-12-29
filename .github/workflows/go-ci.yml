@@ -27,6 +27,7 @@ jobs:
       - name: Build Go binary
         shell: bash
         run: |
+          echo "PWD: $(pwd)"
           ARTIFACTS_DIR="/tmp/runner/artifacts/${{ github.run_id }}"
           mkdir -p "${ARTIFACTS_DIR}"
 
