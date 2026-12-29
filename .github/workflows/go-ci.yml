@@ -31,7 +31,19 @@ jobs:
           ARTIFACTS_DIR="/tmp/runner/artifacts/${{ github.run_id }}"
           mkdir -p "${ARTIFACTS_DIR}"
 
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o "${ARTIFACTS_DIR}/${APP_NAME}"
+          GO_MOD_FILE=$(find . -maxdepth 3 -name "go.mod" | head -n 1)
+          if [ -z "${GO_MOD_FILE}" ]; then
+            echo "Error: Could not find go.mod in repository"
+            find . -maxdepth 3
+            exit 1
+          fi
+
+          GO_DIR=$(dirname "${GO_MOD_FILE}")
+          echo "Building Go project in directory: ${GO_DIR}..."
+          echo "Current directory: $(pwd)"
+          cd "${GO_DIR}"
+
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o "${ARTIFACTS_DIR}/${APP_NAME}" ./...
 
   publish:
     runs-on: [self-hosted]
