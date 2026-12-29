@@ -24,21 +24,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       
-      - name: Build Go binary
-        shell: bash
-        run: |
-          echo "PWD: $(pwd)"
-          ARTIFACTS_DIR="/tmp/runner/artifacts/${{ github.run_id }}"
-          mkdir -p "${ARTIFACTS_DIR}"
+      - name: Check Go Version
+        run: go version
 
-          LOCATE_BIN=$(find ./cmd -name "*.go" -exec dirname {} + | sort -u | head -n 1)
-          echo "Building entry point from: ${LOCATE_BIN}"
+      - name: Download dependencies
+        run: go mod download
 
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o "${ARTIFACTS_DIR}/${APP_NAME}" "${LOCATE_BIN}"
+      - name: Build binaries
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o "${APP_NAME}" ./...
+  test:
+    runs-on: [self-hosted]
+    needs: build
+    if: success()
+    steps:
+      - name: Run Tests
+        run: go test -v ./...
 
   publish:
     runs-on: [self-hosted]
-    needs: build
+    needs: [build, test]
     if: success()
     environment: nexspence-publish
     steps:
