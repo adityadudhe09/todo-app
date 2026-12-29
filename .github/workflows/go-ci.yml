@@ -35,9 +35,13 @@ jobs:
   upload:
     runs-on: [self-hosted]
     needs: verify
+    environment: nexspence-publish
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Download verification log
+        uses: actions/download-artifact@v4
+        with:
+          name: go-verification
+
       - name: Upload verification evidence to Nexspence
         if: always()
         shell: bash
