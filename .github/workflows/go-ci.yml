@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 env:
-  NEXSPENCE_URL: http://nexspence:8081 # Adjust if using host port (e.g., http://containers.internal)
+  NEXSPENCE_URL: http://nexspence:8081
   NEXSPENCE_REPO: day1-artifacts
 
 jobs:
@@ -32,20 +32,21 @@ jobs:
           chmod +x scripts/verify.sh
           set -o pipefail
           ./scripts/verify.sh 2>&1 | tee verification.log
+
+      - name: Stage log for upload job
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "/tmp/runner/artifacts/${{ github.run_id }}"
+          cp verification.log "/tmp/runner/artifacts/${{ github.run_id }}/verification.log"
+
   upload:
     runs-on: [self-hosted]
     needs: verify
+    if: always()
     environment: nexspence-publish
     steps:
-      - name: Download verification log
-        uses: actions/download-artifact@v4
-        with:
-          name: go-verification
-          path: verification.log
-          if-no-files-found: warn
-
       - name: Upload verification evidence to Nexspence
-        if: always()
         shell: bash
         env:
           NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
@@ -61,4 +62,3 @@ jobs:
             echo "No verification.log found at ${LOG_FILE}"
             exit 1
           fi
-
