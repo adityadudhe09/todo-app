@@ -69,7 +69,7 @@ jobs:
               --upload-file "${BIN_PATH}" \
               "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository}}/${{ github.run_number }}/${BIN_NAME}"
           done
-          
+
   run-app:
     runs-on: [self-hosted]
     needs: publish
@@ -84,22 +84,30 @@ jobs:
           DEPLOY_DIR="/tmp/deploy/${{ github.run_id }}"
           mkdir -p "${DEPLOY_DIR}"
 
-          curl --fail --show-error --silent \
-            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-            -o "${DEPLOY_DIR}/${APP_NAME}" \
-            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository }}/${{ github.run_number }}/${APP_NAME}"
-          
-          chmod +x "${DEPLOY_DIR}/${APP_NAME}"
+          for BIN_PATH in bin/*; do
+            BIN_NAME=$(basename "${BIN_PATH}")
+            echo "Downloading ${BIN_NAME} from Nexspence..."
+            curl --fail --show-error --silent \
+              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+              -o "${DEPLOY_DIR}/${BIN_NAME}" \
+              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${{ github.repository }}/${{ github.run_number }}/${BIN_NAME}"
+            
+            chmod +x "${DEPLOY_DIR}/${BIN_NAME}"
 
-          "${DEPLOY_DIR}/${APP_NAME}" &
-          APP_PID=$!
-          sleep 3
+            "${DEPLOY_DIR}/${BIN_NAME}" &
+            APP_PID=$!
+            sleep 3
 
-          if kill -0 $APP_PID 2>/dev/null; then
-            echo "Application started successfully (PID: $APP_PID)"
-            kill $APP_PID
-            rm -rf "${DEPLOY_DIR}"
-          else
-            echo "Application failed to stay running"
-            exit 1
-          fi
+            if kill -0 $APP_PID 2>/dev/null; then
+              echo "${BIN_NAME} started successfully (PID: $APP_PID)"
+              kill $APP_PID
+              rm -rf "${DEPLOY_DIR}"
+            else
+              echo "${BIN_NAME} failed to stay running"
+              rm -rf ${DEPLOY_DIR}
+              exit 1
+            fi
+          done
+
+          rm -rf "${DEPLOY_DIR}"
+          rm -rf bin
