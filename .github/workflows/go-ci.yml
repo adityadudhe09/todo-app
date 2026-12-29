@@ -32,6 +32,7 @@ jobs:
           mkdir -p "${ARTIFACTS_DIR}"
 
           GO_MOD_FILE=$(find . -maxdepth 3 -name "go.mod" | head -n 1)
+          echo "Found go.mod file at: ${GO_MOD_FILE}"
           if [ -z "${GO_MOD_FILE}" ]; then
             echo "Error: Could not find go.mod in repository"
             find . -maxdepth 3
