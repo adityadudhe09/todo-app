@@ -1,183 +1,248 @@
-# Day 1 · Modules and setup
+# Day 2 · Variables and types
 ### Concepts
-Modules and setup, Weekly concepts: Go modules, packages, data modeling, error wrapping, testing, Failure cases and verification.
+Variables and types, Weekly concepts: Go modules, packages, data modeling, error wrapping, testing, Failure cases and verification.
 
 ### Build
-What are we building?
-
-A Go application that will eventually discover, collect, store, and display cloud infrastructure resources across environments.
-
-Examples:
-- Azure Virtual Machines
-- Azure Kubernetes Service
-- Storage Accounts
-- AWS EC2 instances
-- Kubernetes clusters
-- Cloud databases
-
-#### Today's milestone 
-Establish the Go project foundation and create its first CLI entrypoint.
-
-![Cloud Resource Inventory](images/image.png)
+Define cloud resource ID and region types in Cloud Resource Inventory.
 
 ### DevOps practice
-Run gofmt, go vet and go test in GitLab CI; commit the module and README.; For Modules and setup: add a repeatable verification step for this day’s deliverable to the project CI or deployment checklist; capture its output and document failure and rollback steps where applicable..
+Run gofmt, go vet and go test in GitLab CI; commit the module and README.; For Variables and types: add a repeatable verification step for this day’s deliverable to the project CI or deployment checklist; capture its output and document failure and rollback steps where applicable..
 
 ### Verification
 Demonstrate the feature, run relevant tests, capture evidence and update the project README.
+
+## Today's learning objectives
+By the end of Day 2, you should be able to:
+- Declare variables using different approaches in Go.
+- Understand primitive and custom data types.
+- Understand zero values and type safety.
+- Model cloud resource IDs and regions.
+- Understand Go packages and modules.
+- Write and execute unit tests.
+- Implement automated verification in GitHub Actions.
+- Document failure scenarios and rollback procedures.
 
 ---
 
 # Notes
 
-* What is Go Modules?
+* Variable declaration
 
-A Go module is a collection of Go packages managed together.
+Method 1: Explicit declaration
+```
+var resourceName string = "aks-cluster"
+```
 
-The go.mod file defines the module's identity and dependencies.
+Method 2: Type inference
+```
+var resourceName = "aks-cluster"
+```
+Go automatically identifies the type as string.
+
+Method 3: Short variable declaration
+```
+resourceName := "aks-cluster"
+```
+This is commonly used inside functions.
+
+Method 4: Declaration without initialization
+```
+var resourceName string
+```
+
+- Multiple variable declarations
+
+```
+var (
+    resourceName = "aks-cluster"
+    region       = "eastus"
+    resourceCount = 3
+)
+```
+            OR
+
+```
+name, region := "aks-cluster", "eastus"
+```
+
+Remember:
+- := declares and initializes a variable.
+- = assigns a new value to an existing variable.
+- Go is statically typed.
+- A variable cannot change its declared type.
+
+---
+
+* Data types in Go
+
+1. Primitive data types
+
+| Data type | Example | Use case |
+| :--- | :--- | :--- |
+| `string` | `"eastus"` | Cloud region |
+| `int` | `3` | Resource count |
+| `int64` | `100000` | Large integer |
+| `float64` | `99.95` | Cost or metrics |
+| `bool` | `true` | Resource status |
+| `byte` | `65` | Raw byte data |
+| `rune` | `'A'` | Unicode code point |
 
 Example:
 ```
-module github.com/yourusername/cloud-resource-inventory
+package main
 
-go 1.24
-```
-The module path identifies your project and becomes the prefix for internal package imports.
+import "fmt"
 
-| Command | Purpose |
-| :--- | :--- |
-| `go mod init` | Initialize a module |
-| `go mod tidy` | Add/remove dependencies as needed |
-| `go mod download` | Download dependencies |
-| `go list -m all` | List module dependencies |
-| `go mod graph` | Display dependency relationships |
-| `go mod verify` | Verify downloaded module content |
+func main() {
+    var resourceName string = "aks-cluster"
+    var nodeCount int = 2
+    var monthlyCost float64 = 150.50
+    var isActive bool = true
 
----
-* What are Go packages?
-
-A package is a way to organize related Go code.
-
-A package is a way to organize related Go code.
-
-For example:
-- main – application entrypoint.
-- inventory – resource inventory functionality.
-- config – configuration management.
-- azure – Azure integration.
-- kubernetes – Kubernetes integration.
-
-Go uses package declarations to organize code.
-```
-package inventory
-```
-All Go files within the same directory generally belong to the same package.
-
-A useful distinction:
-- Module: The overall project.
-- Package: A logical unit of code.
-- File: A source-code file belonging to a package.
----
-
-* What is data modeling?
-
-Before collecting cloud resources, we need to define what a cloud resource looks like in our application.
-
-Consider an Azure VM:
-```
-Name: production-vm
-Provider: Azure
-Resource Type: Virtual Machine
-Region: East US
-Resource ID: /subscriptions/.../virtualMachines/production-vm
-```
-We need a Go structure representing this information.
-
-```
-type Resource struct {
-    ID       string
-    Name     string
-    Provider string
-    Type     string
-    Region   string
+    fmt.Println(resourceName)
+    fmt.Println(nodeCount)
+    fmt.Println(monthlyCost)
+    fmt.Println(isActive)
 }
 ```
-This is called a struct.
 
-Why is this important?
-
-Because later, we may collect resources from Azure, AWS and Kubernetes. We need a consistent internal representation regardless of the original provider.
-
----
-* Error handling and error wrapping
-Go doesn't traditionally use exceptions like Java or Python.
-
-Instead, functions commonly return errors explicitly.
-
+2. Type inference
+Go can automatically determine the type based on the assigned value.
 ```
-func ValidateResource(name string) error {
-    if name == "" {
-        return errors.New("resource name is required")
-    }
-    return nil
-}
+region := "eastus"
+count := 2
+cost := 125.50
+enabled := true
 ```
-Now consider a real enterprise scenario.
 
-Your inventory service calls an Azure API, and the API returns an error.
-
-You want to preserve the original error while adding context.
-```
-return fmt.Errorf("failed to collect Azure resources: %w", err)
-```
-The %w wraps the original error.
-
-You can later inspect it using errors.Is() or errors.As().
-
----
-* Understanding the architecture
-
-| Directory | Responsibility |
+| Variable | Inferred type |
 | :--- | :--- |
-| `cmd/` | Application entrypoint |
-| `internal/` | Business logic |
-| `scripts/` | Automation and verification |
-| `.github/workflows/` | CI/CD pipelines |
-| `go.mod` | Module and dependency management |
-| `README.md` | Project documentation |
+| `region` | `string` |
+| `count` | `int` |
+| `cost` | `float64` |
+| `enabled` | `bool` |
 
-## Architecture & CI/CD Workflow
+3. Zero values
+When a variable is declared without an explicit value, Go assigns a default value.
+
+| Type | Zero value |
+| :--- | :--- |
+| `string` | `""` |
+| `int` | `0` |
+| `float64` | `0` |
+| `bool` | `false` |
+| `slice` | `nil` |
+| `map` | `nil` |
+| `pointer` | `nil` |
+
+Example:
+```
+var region string
+var count int
+var enabled bool
+
+fmt.Printf("Region: %q\n", region)
+fmt.Println("Count:", count)
+fmt.Println("Enabled:", enabled)
+```
+Expected output:
+```
+Region: ""
+Count: 0
+Enabled: false
+```
+
+4. Constants
+Constants represent values that cannot be reassigned.
+```
+const DefaultRegion = "eastus"
+const ProviderAzure = "azure"
+```
+For cloud inventory, constants are useful for known provider names and default configuration values.
+
+---
+
+* Intermediate concept — Custom types
+
+Instead of using string everywhere, we can create domain-specific types.
+
+```
+type ResourceID string
+type Region string
+```
+Why?
+
+Consider the following:
+```
+var resourceID string
+var region string
+```
+Both are ordinary strings. Accidentally mixing them is easy.
+
+With custom types:
+```
+var resourceID ResourceID
+var region Region
+```
+Go can catch certain incorrect assignments at compile time. This is called type safety.
+
+* Type alias vs defined type
+```
+type ResourceID string
+```
+
+Creates a distinct defined type.
+```
+type ResourceID = string
+```
+Creates an alias for string.
+
+For our inventory project, we'll use defined types because they provide stronger domain modeling.
+
+---
+
+* Today's project — Cloud Resource Inventory
+
+Project architecture: Today, we'll introduce a dedicated package for modeling cloud resources.
 
 ```mermaid
 flowchart TD
-    %% Local & GitHub Setup
-    A[Local Development<br/>Application & Git] -->|git push| B[(GitHub Repository)]
-    B -->|Triggers| C[GitHub Actions Workflow]
-    C -->|Dispatches to| D[Self-Hosted Runner]
-
-    %% CI Pipeline Steps
-    subgraph Pipeline [Verification & Build Steps]
+    subgraph Module["📦 Cloud Resource Inventory (Go Module)"]
         direction TB
-        E[1. Checkout Source Code] --> F[2. Verify Go Version]
-        F --> G[3. Check gofmt]
-        G --> H[4. Run go vet]
-        H --> I[5. Run go test]
-        I --> J[6. Build Application]
-        J --> K[7. Upload Verification Evidence]
+        
+        subgraph Models["📁 models/ (Package)"]
+            Domain["<b>Cloud Resource Domain Model</b>"]
+            ID["<code>ResourceID</code><br/><i>Unique identifier</i>"]
+            Region["<code>Region</code><br/><i>Cloud location</i>"]
+            
+            Domain --> ID
+            Domain --> Region
+        end
+
+        subgraph Tests["🧪 Unit Tests (*_test.go)"]
+            Valid["Validation Cases"]
+            Failure["Failure & Edge Cases"]
+        end
+
+        Models -.->|"verified by"| Tests
     end
 
-    D --> E
+    subgraph CI["⚙️ GitHub Actions CI Pipeline"]
+        direction LR
+        Fmt["<code>gofmt</code><br/>Format check"] --> Vet["<code>go vet</code><br/>Static analysis"] --> Test["<code>go test</code><br/>Run unit tests"]
+    end
 
-    %% Outcome Routing
-    K --> L{All Checks Succeeded?}
-    L -->|Yes| M([Pipeline Passed])
-    L -->|No| N([Pipeline Failed])
+    Tests ==>|"triggers on push / PR"| CI
 
     %% Styling
-    style M fill:#2ea44f,stroke:#1b1f23,color:#ffffff
-    style N fill:#cb2431,stroke:#1b1f23,color:#ffffff
-    style D fill:#0366d6,stroke:#1b1f23,color:#ffffff
-```
+    classDef module fill:#f8fafc,stroke:#94a3b8,stroke-width:2px;
+    classDef box fill:#eff6ff,stroke:#3b82f6,stroke-width:1.5px,color:#1e3a8a;
+    classDef test fill:#f0fdf4,stroke:#22c55e,stroke-width:1.5px,color:#14532d;
+    classDef ci fill:#fefce8,stroke:#eab308,stroke-width:1.5px,color:#713f12;
 
----
+    class Module module;
+    class Domain,ID,Region box;
+    class Valid,Failure test;
+    class Fmt,Vet,Test ci;
+```
 
