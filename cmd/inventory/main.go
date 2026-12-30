@@ -2,30 +2,20 @@ package main
 
 import (
 	"fmt"
-	"log"
-
-	"github.com/adityadudhe09/cloud-resource-inventory/internal/inventory"
+	"github.com/adityadudhe09/cloud-resource-inventory/internal/models"
 )
 
 func main() {
-	resource := inventory.Resource{
-		ID:       "vm-001",
-		Name:     "production-vm",
-		Provider: "Azure",
-		Type:     "VirtualMachine",
-		Region:   "eastus",
+	resource := models.CloudResource{
+		ID:     models.ResourceID("aks-001"),
+		Name:   "aks-production",
+		Region: models.EastUS,
 	}
 
-	if err := resource.Validate(); err != nil {
-		log.Fatalf("resource validation failed: %v", err)
-	}
+	fmt.Println("Cloud Resource Inventory")
+	fmt.Println("------------------------")
 
-	fmt.Println("Cloud Resource Inventory Application")
-	fmt.Println("------------------------------------")
-	fmt.Printf("ID: %s\n", resource.ID)
-	fmt.Printf("Name: %s\n", resource.Name)
-	fmt.Printf("Provider: %s\n", resource.Provider)
-	fmt.Printf("Type: %s\n", resource.Type)
-	fmt.Printf("Region: %s\n", resource.Region)
-	fmt.Println("Validation: SUCCESS")
+	fmt.Println("Resource ID:", resource.ID)
+	fmt.Println("Resource Name:", resource.Name)
+	fmt.Println("Resource Region:", resource.Region)
 }

@@ -3,10 +3,10 @@ name: Cloud Resource Inventory
 on:
   push:
     branches:
-      - day-1
+      - day-2
   pull_request:
     branches:
-      - day-1
+      - day-2
   workflow_dispatch:
 
 permissions:
@@ -14,120 +14,127 @@ permissions:
 
 env:
   NEXSPENCE_URL: http://nexspence:8081
-  NEXSPENCE_REPO: day1-artifacts
-  APP_NAME: todo-app
+  NEXSPENCE_REPO: day2-artifacts
+  APP_NAME: cloud-resource-inventory
+  BINARY_NAME: inventory
 
 jobs:
-  build:
-    runs-on: [self-hosted]
-    environment: nexspence-publish
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-
-    - name: Build and upload to staging
-      shell: bash
-      env:
-        NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
-      run: |
-        set -euo pipefail
-
-        BUILD_DIR=$(mktemp -d)
-        trap 'rm -rf "$BUILD_DIR"' EXIT
-
-        ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
-
-        CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-          go build -o "$BUILD_DIR/inventory" ./cmd/inventory
-
-        sha256sum "$BUILD_DIR/inventory" \
-          > "$BUILD_DIR/inventory.sha256"
-
-        for FILE in inventory inventory.sha256; do
-          curl --fail --show-error --silent \
-            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-            --upload-file "$BUILD_DIR/$FILE" \
-            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/staging/${ARTIFACT_PATH}/${FILE}"
-        done
-
   test:
+    name: Test
     runs-on: [self-hosted]
-    needs: build
-    if: success()
+    container:
+      image: golang:1.27
     steps:
-      - name: Checkout repository
+      - name: checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Tests
+      - name: check go version
+        run: go version
+      
+      - name: Check go formatting
+        run: |
+            files=$(gofmt -l .)
+
+            if [ -n "$files" ]; then
+              echo "Formatting check failed"
+              echo "$files"
+              exit 1
+            fi
+
+            echo "Formatting check passed"
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Run unit tests
         run: go test -v ./...
+      
+      - name: Test Coverage
+        run: go test -cover ./...
+
+  build:
+    name: Build
+    needs: test
+    runs-on: [self-hosted]
+    container:
+      image: golang: 1.27
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      - name: Build go binary
+        run: |
+          mkdir -p dist
+
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+          go build -trimpath \
+            -o dist/${BINARY_NAME} \
+            .cmd/inventory
+      
+      - name: Generate checksun
+        run: |
+          cd dist
+          sha265sum ${BINARY_NAME} > ${BINARY_NAME}.sha256
+
+      - name: Verify Build
+        run: |
+          ls -lrtha dist/
+          cat dist/${BINARY_NAME}.sha265
+
+      - name: Upload build artifact
+        uses: actions/upload-artifacts@v4
+        with:
+          name: inventory-build
+          path: dist/
+          rentention-days: 1
+          if-no-files-found: error
 
   publish:
+    name: Publish to Nexspence
+    needs: build
     runs-on: [self-hosted]
-    needs: [build, test]
-    environment: nexspence-publish
-
+    container:
+      image: curlimages/curl:8.12.1
     steps:
-      - name: Download and publish verified binary
-        shell: bash
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: inventory-build
+          path: dist/
+      
+      - name: Publish binary to Nexspence
         env:
           NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
         run: |
-          set -euo pipefail
+          ARTIFACT_URL="${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${APP_NAME}/${GITHUB_SHA}"
 
-          DEPLOY_DIR=$(mktemp -d)
-          trap 'rm -rf "$DEPLOY_DIR"' EXIT
+          echo "Publishing application binary"
 
-          ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+          curl --fail --silent --show-error \
+            --retry 3 \
+            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}"
+            -H "Content-Type: application/octet-stream" \
+            --upload-file dist/${BINARY_NAME} \
+            "${ARTIFACT_URL}/${BINARY_NAME}"
 
-          for FILE in inventory inventory.sha256; do
-            curl --fail --show-error --silent \
-              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-              -o "$DEPLOY_DIR/$FILE" \
-              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/staging/${ARTIFACT_PATH}/${FILE}"
-          done
+          echo "Binary published successfully to Nexspence"
 
-          cd "$DEPLOY_DIR"
-          printf '%s  inventory\n' "$(tr -d '[:space:]' < inventory.sha256)" > inventory.sha256.formatted
-          sha256sum --check inventory.sha256.formatted
-
-          for FILE in inventory inventory.sha256; do
-            curl --fail --show-error --silent \
-              -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-              --upload-file "$FILE" \
-              "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/${FILE}"
-          done
-
-  run-app:
-    runs-on: [self-hosted]
-    needs: publish
-    environment: nexspence-publish
-
-    steps:
-      - name: Download and execute application
-        shell: bash
+      - name: Publish checksum to Nexspence
         env:
           NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN }}
         run: |
-          set -euo pipefail
+          ARTIFACT_URL="${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${APP_NAME}/${GITHUB_SHA}"
 
-          DEPLOY_DIR=$(mktemp -d)
-          trap 'rm -rf "$DEPLOY_DIR"' EXIT
-
-          ARTIFACT_PATH="${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
-
-          curl --fail --show-error --silent \
+          curl --fail --silent --show-error \
+            --retry 3 \
             -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-            -o "$DEPLOY_DIR/inventory" \
-            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory"
+            -H "Content-Type: application/octet-stream" \
+            --upload-file dist/${BINARY_NAME}.sha256 \
+            "${ARTIFACT_URL}/${BINARY_NAME}.sha256"
 
-          curl --fail --show-error --silent \
-            -o "$DEPLOY_DIR/inventory.sha256" \
-            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
-            "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/releases/${ARTIFACT_PATH}/inventory.sha256"
-
-          cd "$DEPLOY_DIR"
-          printf '%s  inventory\n' "$(tr -d '[:space:]' < inventory.sha256)" > inventory.sha256.formatted
-          sha256sum --check inventory.sha256.formatted
-
-          chmod +x inventory
-          ./inventory
+          echo "Checksum published successfully"
+      
+      - name: Display artifact location
+        run: |
+          echo "Artifact published successfully"
+          echo "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${APP_NAME}/${GITHUB_SHA}/${BINARY_NAME}"
