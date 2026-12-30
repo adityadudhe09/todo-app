@@ -149,18 +149,17 @@ jobs:
         env: 
           NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN}}
         run: |
+          rm -f "${BINARY_NAME}" "${BINARY_NAME}.sha256"
           ARTIFACT_URL="${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${APP_NAME}/${GITHUB_SHA}"
 
           echo "Downloading artifacts from Nexspence"
 
-          curl --fail --silent --show-error \
-            --retry 3 \
+          curl -fSL --fail-with-body --retry 3 \
             -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
             "${ARTIFACT_URL}/${BINARY_NAME}" \
             -o ${BINARY_NAME}
 
-          curl --fail --silent --show-error \
-            --retry 3 \
+          curl -fSL --fail-with-body --retry 3 \
             -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
             "${ARTIFACT_URL}/${BINARY_NAME}.sha256" \
             -o ${BINARY_NAME}.sha256
@@ -169,8 +168,10 @@ jobs:
 
       - name: Verify artifact
         run: | 
-          echo "Verifying SHA256 checksum"
-
+          echo "=== Downloaded checksum file contents ==="
+          cat "${BINARY_NAME}.sha256"
+          echo ""
+          echo "=== Verifying SHA256 checksum ==="
           sha256sum -c "${BINARY_NAME}.sha256"
       
       - name: Run application
