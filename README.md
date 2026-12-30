@@ -201,7 +201,7 @@ For our inventory project, we'll use defined types because they provide stronger
 
 ---
 
-* Today's project — Cloud Resource Inventory
+#### Today's project — Cloud Resource Inventory
 
 Project architecture: Today, we'll introduce a dedicated package for modeling cloud resources.
 
