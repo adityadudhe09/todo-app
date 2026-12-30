@@ -139,4 +139,54 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         with:
           name: inventory-build
-        
+  deploy:
+    name: Deploy
+    needs: [build, publish]
+    runs-on: [self-hosted]
+    environment: nexspence-publish
+    steps:
+      - name: Download artifacts from Nexspence
+        env: 
+          NEXSPENCE_TOKEN: ${{ secrets.NEXSPENCE_TOKEN}}
+        run: |
+          ARTIFACT_URL="${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${APP_NAME}/${GITHUB_SHA}"
+
+          echo "Downloading artifacts from Nexspence"
+
+          curl --fail --silent --show-error \
+            --retry 3 \
+            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+            "${ARTIFACT_URL}/${BINARY_NAME}" \
+            -o ${BINARY_NAME}
+
+          curl --fail --silent --show-error \
+            --retry 3 \
+            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
+            "${ARTIFACT_URL}/${BINARY_NAME}.sha256" \
+            -o ${BINARY_NAME}.sha256
+          
+          echo "Download complete"
+
+      - name: Verify artifact
+        run: | 
+          echo "Verifying SHA256 checksum"
+
+          sha256 -c ${BINARY_NAME}.sha256
+      
+      - name: Run application
+        run: |
+          chmod +x ${BINARY_NAME}
+
+          echo "=========================="
+          echo "Cloud Resource Inventory"
+          echo "Commit: ${GITHUB_SHA}"
+          echo "=========================="
+
+          ./${BINARY_NAME}
+
+      - name: Deployment Status
+        if: success()
+        run: |
+          echo "Application executed successfully"
+          echo "Artifact source: Nexspence"
+          echo "Commit SHA: ${GITHUB_SHA}"
