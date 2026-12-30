@@ -76,7 +76,7 @@ jobs:
       - name: Verify Build
         run: |
           ls -lrtha dist/
-          cat dist/${BINARY_NAME}.sha265
+          cat /dist/${BINARY_NAME}.sha265
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
