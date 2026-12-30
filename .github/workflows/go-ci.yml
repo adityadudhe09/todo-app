@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 env:
   NEXSPENCE_URL: http://nexspence:8081
@@ -22,8 +23,6 @@ jobs:
   test:
     name: Test
     runs-on: [self-hosted]
-    container:
-      image: golang:1.27
     steps:
       - name: checkout repository
         uses: actions/checkout@v4
@@ -56,8 +55,6 @@ jobs:
     name: Build
     needs: test
     runs-on: [self-hosted]
-    container:
-      image: golang:1.27
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -69,7 +66,7 @@ jobs:
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
           go build -trimpath \
             -o dist/${BINARY_NAME} \
-            .cmd/inventory
+            ./cmd/inventory
       
       - name: Generate checksun
         run: |
@@ -93,8 +90,6 @@ jobs:
     name: Publish to Nexspence
     needs: build
     runs-on: [self-hosted]
-    container:
-      image: curlimages/curl:8.12.1
     steps:
       - name: Download build artifacts
         uses: actions/download-artifact@v4
@@ -138,3 +133,9 @@ jobs:
         run: |
           echo "Artifact published successfully"
           echo "${NEXSPENCE_URL}/repository/${NEXSPENCE_REPO}/${APP_NAME}/${GITHUB_SHA}/${BINARY_NAME}"
+      
+      - name: Delete temp artifacts from Github
+        uses: geekyeggo/delete-artifact@v6
+        with:
+          name: inventory-build
+        
