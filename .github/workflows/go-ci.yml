@@ -107,9 +107,9 @@ jobs:
 
           curl --fail --silent --show-error \
             --retry 3 \
-            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}"
+            -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
             -H "Content-Type: application/octet-stream" \
-            --upload-file dist/${BINARY_NAME} \
+            --upload-file "dist/${BINARY_NAME}" \
             "${ARTIFACT_URL}/${BINARY_NAME}"
 
           echo "Binary published successfully to Nexspence"
@@ -124,7 +124,7 @@ jobs:
             --retry 3 \
             -H "Authorization: Bearer ${NEXSPENCE_TOKEN}" \
             -H "Content-Type: application/octet-stream" \
-            --upload-file dist/${BINARY_NAME}.sha256 \
+            --upload-file "dist/${BINARY_NAME}.sha256" \
             "${ARTIFACT_URL}/${BINARY_NAME}.sha256"
 
           echo "Checksum published successfully"
