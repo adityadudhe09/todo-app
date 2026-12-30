@@ -57,7 +57,7 @@ jobs:
     needs: test
     runs-on: [self-hosted]
     container:
-      image: golang: 1.27
+      image: golang:1.27
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
