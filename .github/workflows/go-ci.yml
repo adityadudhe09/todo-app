@@ -90,6 +90,7 @@ jobs:
     name: Publish to Nexspence
     needs: build
     runs-on: [self-hosted]
+    environment: nexspence-publish
     steps:
       - name: Download build artifacts
         uses: actions/download-artifact@v4
