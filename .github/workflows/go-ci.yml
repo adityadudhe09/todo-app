@@ -83,7 +83,7 @@ jobs:
         with:
           name: inventory-build
           path: dist/
-          rentention-days: 1
+          retention-days: 1
           if-no-files-found: error
 
   publish:
