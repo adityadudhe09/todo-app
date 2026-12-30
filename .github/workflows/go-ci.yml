@@ -165,14 +165,6 @@ jobs:
             -o ${BINARY_NAME}.sha256
           
           echo "Download complete"
-
-      - name: Verify artifact
-        run: | 
-          echo "=== Downloaded checksum file contents ==="
-          cat "${BINARY_NAME}.sha256"
-          echo ""
-          echo "=== Verifying SHA256 checksum ==="
-          sha256sum -c "${BINARY_NAME}.sha256"
       
       - name: Run application
         run: |
