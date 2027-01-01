@@ -85,6 +85,7 @@ resources := []string{
 ```
 
 Adding a resource
+
 ```
 resources = append(resources, "keyvault-01")
 ```
