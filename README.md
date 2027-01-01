@@ -101,7 +101,7 @@ flowchart LR
         B2["Index 2: storage-01"]
     end
 
-    Before -- "append(slice, \'keyvault-01\')" --> After
+    Before -- "append(slice, keyvault-01)" --> After
 
     subgraph After [After append]
         direction TB
