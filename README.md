@@ -68,3 +68,43 @@ Resources:
 We'll implement this using slices and nested maps.
 
 ---
+
+### Today's Notes
+
+A slice is a dynamically sized collection of elements of the same type.
+
+Unlike an array, a slice can grow as we append elements.
+
+Basic syntax
+```
+resources := []string{
+    "vm-01",
+    "aks-01",
+    "storage-01",
+}
+```
+
+Adding a resource
+```
+resources = append(resources, "keyvault-01")
+```
+
+```mermaid
+flowchart LR
+    subgraph Before [Before append]
+        direction TB
+        B0["Index 0: vm-01"]
+        B1["Index 1: aks-01"]
+        B2["Index 2: storage-01"]
+    end
+
+    Before -- "append(slice, \"keyvault-01\")" --> After
+
+    subgraph After [After append]
+        direction TB
+        A0["Index 0: vm-01"]
+        A1["Index 1: aks-01"]
+        A2["Index 2: storage-01"]
+        A3["Index 3: keyvault-01"]
+    end
+```
