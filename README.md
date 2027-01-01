@@ -52,3 +52,19 @@ flowchart TD
         EastUS_B --> KV01[KV-01]
         CentralIndia_B --> AKS02[AKS-02]
     end
+
+The goal is to efficiently retrieve resources belonging to a particular subscription and region.
+
+For example:
+```
+Subscription: sub-001
+Region: eastus
+
+Resources:
+- vm-01
+- aks-01
+```
+
+We'll implement this using slices and nested maps.
+
+---
