@@ -71,6 +71,8 @@ We'll implement this using slices and nested maps.
 
 ### Today's Notes
 
+* Concept 1 — Slices 
+
 A slice is a dynamically sized collection of elements of the same type.
 
 Unlike an array, a slice can grow as we append elements.
@@ -158,4 +160,50 @@ flowchart LR
     style I3 stroke-dasharray: 5 5
     style I4 stroke-dasharray: 5 5
 
+```
+
+- Length: Number of elements currently accessible.
+- Capacity: Number of elements the slice can accommodate before needing a new backing array.
+
+Note: Remember that append() may allocate a new backing array. Always use its returned slice.
+
+--- 
+
+* Concept 2 — Maps
+
+A map stores data as key-value pairs.
+
+For our inventory, we can use a subscription ID as a key and a slice of resources as its value.
+
+```
+inventory := make(map[string][]string)
+
+inventory["sub-001"] = []string{
+    "vm-01",
+    "aks-01",
+}
+
+inventory["sub-002"] = []string{
+    "storage-01",
+}
+```
+
+How the map works
+
+```mermaid
+flowchart LR
+    subgraph Map ["map[string][]string"]
+        direction TB
+        K1["Key: \"sub-001\""]
+        K2["Key: \"sub-002\""]
+    end
+
+    subgraph Values ["Value — Slice ([]string)"]
+        direction TB
+        V1["[\"vm-01\", \"aks-01\"]"]
+        V2["[\"storage-01\"]"]
+    end
+
+    K1 --> V1
+    K2 --> V2
 ```
