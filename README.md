@@ -109,3 +109,53 @@ flowchart LR
         A3["Index 3: keyvault-01"]
     end
 ```
+
+Iterating over a slice
+```
+for index, resource := range resources {
+    fmt.Println(index, resource)
+}
+```
+Output:
+```
+0 vm-01
+1 aks-01
+2 storage-01
+3 keyvault-01
+```
+
+Important slice operations
+| Operation | Syntax |
+| :--- | :--- |
+| **Create** | `[]string{}` |
+| **Append** | `append(slice, value)` |
+| **Length** | `len(slice)` |
+| **Capacity** | `cap(slice)` |
+| **Access** | `slice[0]` |
+| **Iterate** | `for _, v := range slice` |
+| **Remove first** | `slice[1:]` (if nonempty) |
+
+Length vs capacity
+
+```mermaid
+flowchart LR
+    subgraph Slice ["Slice (Length = 3, Capacity = 5)"]
+        direction LR
+        subgraph Used ["Length = 3 (Active Elements)"]
+            direction LR
+            I0["Index 0: vm-01"]
+            I1["Index 1: aks-01"]
+            I2["Index 2: kv-01"]
+        end
+
+        subgraph Free ["Remaining Capacity (2 Slots)"]
+            direction LR
+            I3["Index 3: Empty"]
+            I4["Index 4: Empty"]
+        end
+    end
+
+    style I3 stroke-dasharray: 5 5
+    style I4 stroke-dasharray: 5 5
+
+```
