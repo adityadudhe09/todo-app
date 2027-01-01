@@ -30,21 +30,24 @@ Demonstrate the feature, run relevant tests, capture evidence and update the pro
 
 Our Cloud Resource Inventory should organize cloud resources by subscription and region.
 
+```mermaid
 flowchart TD
     Root[Cloud Resource Inventory] --> SubA[Subscription A]
     Root --> SubB[Subscription B]
 
-    subgraph SubA_Group [Subscription A]
-        SubA --> EastUS_A[East US]
-        SubA --> WestUS_A[West US]
+    subgraph SubA [Subscription A]
+        EastUS_A[East US]
+        WestUS_A[West US]
+
         EastUS_A --> VM01[VM-01]
         EastUS_A --> AKS01[AKS-01]
         WestUS_A --> Storage01[Storage-01]
     end
 
-    subgraph SubB_Group [Subscription B]
-        SubB --> EastUS_B[East US]
-        SubB --> CentralIndia_B[Central India]
+    subgraph SubB [Subscription B]
+        EastUS_B[East US]
+        CentralIndia_B[Central India]
+
         EastUS_B --> VM02[VM-02]
         EastUS_B --> KV01[KV-01]
         CentralIndia_B --> AKS02[AKS-02]
