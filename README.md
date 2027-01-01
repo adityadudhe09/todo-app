@@ -200,8 +200,8 @@ flowchart LR
 
     subgraph Values ["Value — Slice ([]string)"]
         direction TB
-        V1["[\"vm-01\", \"aks-01\"]"]
-        V2["[\"storage-01\"]"]
+        V1["[\'vm-01\', \'aks-01\']"]
+        V2["[\'storage-01\']"]
     end
 
     K1 --> V1
