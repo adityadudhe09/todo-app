@@ -207,3 +207,59 @@ flowchart LR
     K1 --> V1
     K2 --> V2
 ```
+
+Reading a map
+```
+resources := inventory["sub-001"]
+
+fmt.Println(resources)
+```
+Checking whether a key exists
+```
+resources, exists := inventory["sub-001"]
+
+if !exists {
+    fmt.Println("Subscription not found")
+    return
+}
+
+fmt.Println(resources)
+```
+This is called the comma ok idiom.
+
+Deleting a key
+
+```
+delete(inventory, "sub-002")
+```
+
+Iterating over a map
+```
+for subscription, resources := range inventory {
+    fmt.Println(subscription, resources)
+}
+```
+
+Important: Go does not guarantee map iteration order. Our tests should not depend on it.
+
+---
+
+Concept 3 — Nested maps
+This is the main concept we need for today's project.
+
+We want three levels:
+```
+Subscription
+    └── Region
+          └── Resources
+```
+The Go data type will be:
+```
+map[string]map[string][]Resource
+```
+Let's break it down.
+
+```mermaid
+flowchart LR
+    Outer["<b>map[string]</b><br/>Subscription<br/><i>Outer map key</i>"] --> Inner["<b>map[string]</b><br/>Region<br/><i>Inner map key</i>"] --> Slice["<b>[]Resource</b><br/>Resource slice<br/><i>Collection of resource structs</i>"]
+```
