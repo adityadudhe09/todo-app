@@ -194,8 +194,8 @@ How the map works
 flowchart LR
     subgraph Map ["map[string][]string"]
         direction TB
-        K1["Key: \"sub-001\""]
-        K2["Key: \"sub-002\""]
+        K1["Key: sub-001"]
+        K2["Key: sub-002"]
     end
 
     subgraph Values ["Value — Slice ([]string)"]
