@@ -263,3 +263,20 @@ Let's break it down.
 flowchart LR
     Outer["<b>map[string]</b><br/>Subscription<br/><i>Outer map key</i>"] --> Inner["<b>map[string]</b><br/>Region<br/><i>Inner map key</i>"] --> Slice["<b>[]Resource</b><br/>Resource slice<br/><i>Collection of resource structs</i>"]
 ```
+
+Example access:
+```
+inventory["sub-001"]["eastus"]
+```
+
+Example insertion:
+```
+inventory["sub-001"]["eastus"] = append(
+    inventory["sub-001"]["eastus"],
+    resource,
+)
+```
+
+However, we must initialize the inner map before assigning values to it. Otherwise, we can encounter a panic.
+
+---
