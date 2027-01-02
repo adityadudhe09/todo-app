@@ -85,3 +85,58 @@ flowchart LR
 | **Artifact Registry** | Nexspence | Publish versioned build artifact |
 | **Deployment** | Target Environment | Download and verify the same artifact before deployment |
 
+
+---
+
+### Our initial project directory structure
+
+kubepilot/
+│
+├── cmd/
+│   └── kubepilot/
+│       └── main.go
+│
+├── internal/
+│   ├── config/
+│   ├── cluster/
+│   ├── collector/
+│   ├── diagnostics/
+│   ├── monitoring/
+│   ├── reporting/
+│   └── api/
+│
+├── pkg/
+│
+├── configs/
+│
+├── deployments/
+│   ├── docker/
+│   └── helm/
+│
+├── docs/
+│   ├── architecture/
+│   └── decisions/
+│
+├── scripts/
+│
+├── .github/
+│   └── workflows/
+│
+├── tests/
+│
+├── go.mod
+├── go.sum
+├── Makefile
+├── README.md
+└── .gitignore
+
+- cmd/: Application entry points.
+- internal/: Application-specific implementation.
+- pkg/: Potentially reusable public Go packages.
+- configs/: Configuration examples and defaults.
+- deployments/: Docker and Helm deployment resources.
+- docs/: Architecture and technical documentation.
+- .github/workflows/: GitHub Actions pipelines.
+- tests/: Higher-level integration tests.
+
+---
