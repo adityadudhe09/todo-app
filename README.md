@@ -60,3 +60,28 @@ Our objective is to build a production-oriented application that DevOps engineer
 | **14** | Artifact management | Nexspence, checksums, versioning |
 | **15** | Infrastructure automation | Terraform, AKS |
 | **16** | Advanced features | Alerting, incident analysis, AI integration |
+
+---
+
+### Our DevOps engineering workflow
+
+This is particularly important because I don't want CI/CD to become something we add at the very end.
+
+We'll integrate DevOps practices throughout development.
+
+```mermaid
+flowchart LR
+    A[GitHub Repository<br/>Source code & version control] --> B[GitHub Actions<br/>Self-hosted runner<br/>Formatting → Static analysis → Tests]
+    B --> C[Build<br/>Compile Go binary & calculate SHA256]
+    C --> D[Nexspence<br/>Publish versioned build artifact]
+    D --> E[Deployment<br/>Download & verify artifact before deploy]
+```
+
+| Stage | Component | Responsibility |
+| :--- | :--- | :--- |
+| **Source** | GitHub Repository | Source code and version control |
+| **CI Checks** | GitHub Actions (Self-hosted runner) | Formatting, static analysis, and tests |
+| **Build** | Go Toolchain | Compile Go binary and calculate SHA256 checksum |
+| **Artifact Registry** | Nexspence | Publish versioned build artifact |
+| **Deployment** | Target Environment | Download and verify the same artifact before deployment |
+
