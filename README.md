@@ -90,6 +90,7 @@ flowchart LR
 
 ### Our initial project directory structure
 
+```
 kubepilot/
 │
 ├── cmd/
@@ -129,6 +130,7 @@ kubepilot/
 ├── Makefile
 ├── README.md
 └── .gitignore
+```
 
 - cmd/: Application entry points.
 - internal/: Application-specific implementation.
